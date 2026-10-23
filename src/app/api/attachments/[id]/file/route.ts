@@ -33,12 +33,12 @@ export async function GET(
 
     const createdById =
       typeof ticket.createdBy === "object"
-        ? (ticket.createdBy as { _id: string })._id?.toString()
-        : ticket.createdBy?.toString();
+        ? (ticket.createdBy as unknown as { _id?: unknown })._id?.toString()
+        : String(ticket.createdBy);
     const assignedToId =
       ticket.assignedTo && typeof ticket.assignedTo === "object"
-        ? (ticket.assignedTo as { _id: string })._id?.toString()
-        : ticket.assignedTo?.toString();
+        ? (ticket.assignedTo as unknown as { _id?: unknown })._id?.toString()
+        : ticket.assignedTo ? String(ticket.assignedTo) : undefined;
 
     const allowed =
       session.role === "ADMIN" ||

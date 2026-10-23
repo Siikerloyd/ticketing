@@ -89,9 +89,10 @@ export default function AdminTicketDetailsPage() {
       if (tData.ticket) {
         setTicket(tData.ticket);
         const t = tData.ticket;
-        const assignId = t.assignedTo && typeof t.assignedTo === "object"
-          ? String(t.assignedTo._id ?? "")
-          : "";
+        const assignId =
+          t.assignedTo && typeof t.assignedTo === "object"
+            ? String(t.assignedTo._id ?? "")
+            : "";
         setAssignedTo(assignId);
         setStatus(t.status);
         setPriority(t.priority);
@@ -111,9 +112,10 @@ export default function AdminTicketDetailsPage() {
         if (data.ticket) {
           setTicket(data.ticket);
           const t = data.ticket;
-          const assignId = t.assignedTo && typeof t.assignedTo === "object"
-            ? String(t.assignedTo._id ?? "")
-            : "";
+          const assignId =
+            t.assignedTo && typeof t.assignedTo === "object"
+              ? String(t.assignedTo._id ?? "")
+              : "";
           setAssignedTo(assignId);
           setStatus(t.status);
           setPriority(t.priority);
@@ -124,9 +126,10 @@ export default function AdminTicketDetailsPage() {
   const saveChanges = async () => {
     setSaving(true);
     const body: Record<string, string> = {};
-    const currentAssignId = ticket?.assignedTo && typeof ticket.assignedTo === "object"
-      ? String(ticket.assignedTo._id ?? "")
-      : "";
+    const currentAssignId =
+      ticket?.assignedTo && typeof ticket.assignedTo === "object"
+        ? String(ticket.assignedTo._id ?? "")
+        : "";
     if (assignedTo !== currentAssignId) {
       body.assignedTo = assignedTo;
     }
@@ -161,7 +164,7 @@ export default function AdminTicketDetailsPage() {
     });
     setSaving(false);
     setNewComment("");
-    if (res.ok) fetchComments(); // refetch so list shows only what current user should see
+    if (res.ok) fetchComments();
   };
 
   const deleteTicket = async () => {
@@ -174,136 +177,172 @@ export default function AdminTicketDetailsPage() {
 
   if (loading || loadingPage) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="animate-pulse text-slate-400">Loading...</div>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
+        <div className="w-10 h-10 rounded-full border-2 border-indigo-500/20 border-t-indigo-500 animate-spin" />
+        <span className="text-xs text-slate-400">Loading administrative controls...</span>
       </div>
     );
   }
 
   if (!ticket) {
     return (
-      <div className="text-center text-slate-400">
-        Ticket not found.{" "}
-        <Link href="/admin/tickets" className="text-amber-400 hover:underline">
-          Back to Tickets
+      <div className="rounded-3xl border border-white/[0.08] bg-[#11131c] p-12 text-center max-w-md mx-auto my-12 shadow-2xl">
+        <h2 className="text-lg font-bold text-white">Ticket Not Found</h2>
+        <Link href="/admin/tickets" className="mt-4 inline-flex text-xs text-indigo-400 hover:underline">
+          Return to All Tickets
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-start justify-between">
+    <div className="space-y-6">
+      {/* Top Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-white/[0.06]">
         <div>
           <Link
             href="/admin/tickets"
-            className="text-sm text-amber-400 hover:underline mb-2 inline-block"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-indigo-400 mb-2 transition-colors"
           >
-            ← Back to All Tickets
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            Back to All Tickets
           </Link>
-          <h1 className="text-2xl font-bold text-white">{ticket.title}</h1>
-          <div className="mt-2 flex gap-2">
-            <StatusBadge status={ticket.status} />
-            <PriorityBadge priority={ticket.priority} />
-            <span className="px-2.5 py-1 rounded-full text-xs bg-slate-700 text-slate-300">
-              {ticket.category}
-            </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
+              {ticket.title}
+            </h1>
+            <div className="flex items-center gap-2">
+              <StatusBadge status={ticket.status} />
+              <PriorityBadge priority={ticket.priority} />
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-slate-400">
+                {ticket.category}
+              </span>
+            </div>
           </div>
         </div>
+
         <button
           onClick={deleteTicket}
           disabled={deleting}
-          className="rounded-lg border border-red-600 px-4 py-2 text-red-400 hover:bg-red-900/30 disabled:opacity-50 transition-colors"
+          className="px-4 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-600 border border-rose-500/25 transition-all self-start lg:self-auto cursor-pointer disabled:opacity-50"
         >
           {deleting ? "Deleting..." : "Delete Ticket"}
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <div className="rounded-xl border border-slate-700 bg-slate-900 p-6">
-            <h2 className="mb-4 text-lg font-semibold text-white">
-              Admin Actions
-            </h2>
+      {/* Grid Layout: Control Console & Details */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Side (7 columns): Admin Actions & Content */}
+        <div className="lg:col-span-7 space-y-6">
+          {/* Admin Management Card */}
+          <div className="rounded-2xl border border-indigo-500/30 bg-[#141624] p-6 shadow-xl relative overflow-hidden">
+            <div className="flex items-center gap-2.5 mb-5 pb-4 border-b border-white/[0.07]">
+              <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-300">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-white tracking-tight">Admin Dispatch Controls</h2>
+                <p className="text-xs text-indigo-300/70">Modify status, priority, and technician assignment</p>
+              </div>
+            </div>
+
             <div className="space-y-4">
               <div>
-                <label className="mb-1 block text-sm text-slate-400">
-                  Assign Technician
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                  Assigned Technician
                 </label>
                 <select
                   value={assignedTo}
                   onChange={(e) => setAssignedTo(e.target.value)}
-                  className="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-white"
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1a1d2e] px-4 py-2.5 text-sm text-white focus:border-indigo-500/80 focus:outline-none"
                 >
                   <option value="">— Unassigned —</option>
                   {technicians.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.fullName} — {Array.isArray(t.skills) && t.skills.length > 0
-                        ? t.skills.join(", ")
-                        : "No skills listed"}
+                      {t.fullName} ({Array.isArray(t.skills) && t.skills.length > 0 ? t.skills.join(", ") : "General"})
                     </option>
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="mb-1 block text-sm text-slate-400">
-                  Status
-                </label>
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                  className="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-white"
-                >
-                  <option value="OPEN">Open</option>
-                  <option value="ASSIGNED">Assigned</option>
-                  <option value="IN_PROGRESS">In Progress</option>
-                  <option value="RESOLVED">Resolved</option>
-                  <option value="CLOSED">Closed</option>
-                </select>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                    Ticket Status
+                  </label>
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1a1d2e] px-4 py-2.5 text-sm text-white focus:border-indigo-500/80 focus:outline-none"
+                  >
+                    <option value="OPEN">Open</option>
+                    <option value="ASSIGNED">Assigned</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="RESOLVED">Resolved</option>
+                    <option value="CLOSED">Closed</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                    Priority Level
+                  </label>
+                  <select
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value)}
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1a1d2e] px-4 py-2.5 text-sm text-white focus:border-indigo-500/80 focus:outline-none"
+                  >
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label className="mb-1 block text-sm text-slate-400">
-                  Priority
-                </label>
-                <select
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value)}
-                  className="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-white"
-                >
-                  <option value="LOW">Low</option>
-                  <option value="MEDIUM">Medium</option>
-                  <option value="HIGH">High</option>
-                </select>
-              </div>
+
               <button
                 onClick={saveChanges}
                 disabled={saving}
-                className="rounded-lg bg-amber-600 px-4 py-2 font-medium text-white hover:bg-amber-500 disabled:opacity-50"
+                className="mt-2 w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/30 transition-all cursor-pointer disabled:opacity-50"
               >
-                {saving ? "Saving..." : "Save Changes"}
+                {saving ? "Saving Changes..." : "Apply & Update Ticket"}
               </button>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-700 bg-slate-900 p-6">
-            <h2 className="mb-4 text-lg font-semibold text-white">Description</h2>
-            <p className="text-slate-300 whitespace-pre-wrap">
+          {/* Issue Details Card */}
+          <div className="rounded-2xl border border-white/[0.07] bg-[#11131c] p-6 shadow-xl shadow-black/20">
+            <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+              Ticket Description
+            </h2>
+            <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
               {ticket.description}
             </p>
-            <p className="mt-4 text-sm text-slate-500">
-              Created by{" "}
-              {typeof ticket.createdBy === "object"
-                ? ticket.createdBy.fullName
-                : "—"}{" "}
-              on {new Date(ticket.createdAt).toLocaleString()}
-            </p>
+
+            <div className="mt-5 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-slate-400">
+              <span>
+                Reported by: <strong className="text-slate-200">{typeof ticket.createdBy === "object" ? ticket.createdBy.fullName : "—"}</strong>
+              </span>
+              <span className="text-slate-500">
+                {new Date(ticket.createdAt).toLocaleString()}
+              </span>
+            </div>
+
             {ticket.solution && (
-              <div className="mt-6 rounded-lg border border-emerald-700 bg-emerald-900/20 p-4">
-                <h3 className="text-sm font-semibold text-emerald-400 mb-2">Solution / Report</h3>
-                <p className="text-slate-300 whitespace-pre-wrap">{ticket.solution}</p>
+              <div className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4">
+                <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1.5">
+                  Resolution / Report
+                </h3>
+                <p className="text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">
+                  {ticket.solution}
+                </p>
                 {ticket.resolvedAt && (
-                  <p className="mt-2 text-xs text-slate-500">
-                    Resolved on {new Date(ticket.resolvedAt).toLocaleString()}
+                  <p className="mt-2 text-[10px] text-emerald-400/60">
+                    Resolved at {new Date(ticket.resolvedAt).toLocaleString()}
                   </p>
                 )}
               </div>
@@ -318,75 +357,112 @@ export default function AdminTicketDetailsPage() {
           />
         </div>
 
-        <div className="space-y-6">
-          <div className="rounded-xl border border-slate-700 bg-slate-900 p-6">
-            <h2 className="mb-4 text-lg font-semibold text-white">History</h2>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {logs.map((log) => (
-                <div
-                  key={log._id}
-                  className="rounded bg-slate-800 px-3 py-2 text-sm"
-                >
-                  <span className="text-amber-400">{log.action}</span>
-                  {log.oldValue && (
-                    <span className="text-slate-500">
-                      {" "}
-                      {log.oldValue} → {log.newValue}
-                    </span>
-                  )}
-                  <p className="mt-1 text-xs text-slate-500">
-                    {typeof log.changedBy === "object"
-                      ? log.changedBy.fullName
-                      : "—"}{" "}
-                    • {new Date(log.createdAt).toLocaleString()}
-                  </p>
-                </div>
-              ))}
+        {/* Right Side (5 columns): Logs & Comments */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* Audit History Log */}
+          <div className="rounded-2xl border border-white/[0.07] bg-[#11131c] p-6 shadow-xl shadow-black/20">
+            <div className="flex items-center gap-2 mb-4 pb-3 border-b border-white/[0.06]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-indigo-400">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <h2 className="text-sm font-bold text-white tracking-tight">Audit Trail & History</h2>
+              <span className="ml-auto text-xs text-slate-500">{logs.length} events</span>
+            </div>
+
+            <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+              {logs.length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center">No status or assignment updates recorded yet.</p>
+              ) : (
+                logs.map((log) => (
+                  <div
+                    key={log._id}
+                    className="p-3 rounded-xl bg-[#161824] border border-white/[0.05] text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-indigo-300">{log.action}</span>
+                      <span className="text-[10px] text-slate-500">
+                        {new Date(log.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    </div>
+                    {log.oldValue && (
+                      <p className="text-[11px] text-slate-400">
+                        <span className="line-through text-slate-600">{log.oldValue}</span> →{" "}
+                        <span className="text-emerald-400 font-medium">{log.newValue}</span>
+                      </p>
+                    )}
+                    <p className="text-[10px] text-slate-500">
+                      by {typeof log.changedBy === "object" ? log.changedBy.fullName : "System"}
+                    </p>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-700 bg-slate-900 p-6">
-            <h2 className="mb-4 text-lg font-semibold text-white">Comments</h2>
-            <div className="space-y-3 max-h-48 overflow-y-auto">
-              {comments.map((c) => (
-                <div key={c._id} className="rounded bg-slate-800 p-3 text-sm">
-                  <p className="text-slate-300">{c.message}</p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {typeof c.userId === "object" ? c.userId.fullName : "—"}
-                    {c.sendTo && (
-                      <span className="text-amber-400/80"> → To: {c.sendTo}</span>
-                    )}{" "}
-                    • {new Date(c.createdAt).toLocaleString()}
-                  </p>
-                </div>
-              ))}
+          {/* Admin Discussion & Dispatch Comments */}
+          <div className="rounded-2xl border border-white/[0.07] bg-[#11131c] p-6 shadow-xl shadow-black/20">
+            <div className="flex items-center gap-2 mb-4 pb-3 border-b border-white/[0.06]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-indigo-400">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <h2 className="text-sm font-bold text-white tracking-tight">Internal Dispatch Notes</h2>
+              <span className="ml-auto text-xs text-slate-500">{comments.length} notes</span>
             </div>
-            <form onSubmit={addComment} className="mt-4">
-              <div className="mb-2 flex items-center gap-2">
-                <label className="text-sm text-slate-400">Send to:</label>
+
+            <div className="space-y-3 max-h-56 overflow-y-auto pr-1 mb-4">
+              {comments.length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center">No notes or comments yet.</p>
+              ) : (
+                comments.map((c) => (
+                  <div key={c._id} className="p-3 rounded-xl bg-[#161824] border border-white/[0.05] text-xs space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-200">
+                        {typeof c.userId === "object" ? c.userId.fullName : "—"}
+                      </span>
+                      {c.sendTo && (
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300">
+                          Target: {c.sendTo}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">{c.message}</p>
+                    <p className="text-[10px] text-slate-500 pt-1">
+                      {new Date(c.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Note Input */}
+            <form onSubmit={addComment} className="pt-3 border-t border-white/[0.06] space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <label className="text-slate-400 font-medium">Send notification to:</label>
                 <select
                   value={commentSendTo}
                   onChange={(e) => setCommentSendTo(e.target.value)}
-                  className="rounded border border-slate-600 bg-slate-800 px-3 py-1.5 text-sm text-white"
+                  className="rounded-lg border border-white/[0.08] bg-[#161824] px-2.5 py-1 text-xs text-white focus:outline-none"
                 >
-                  <option value="WORKER">Worker</option>
+                  <option value="WORKER">Worker (Requester)</option>
                   <option value="TECHNICIAN">Technician</option>
                 </select>
-                <span className="text-xs text-slate-500">(only they will see this)</span>
               </div>
+
               <textarea
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
                 rows={2}
-                placeholder="Add comment..."
-                className="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-white"
+                placeholder="Leave an administrative directive..."
+                className="w-full rounded-xl border border-white/[0.08] bg-[#161824] p-3 text-xs text-white placeholder-slate-500 focus:border-indigo-500/70 focus:outline-none resize-none"
               />
+
               <button
                 type="submit"
                 disabled={saving || !newComment.trim()}
-                className="mt-2 rounded-lg bg-amber-600 px-4 py-2 text-sm disabled:opacity-50"
+                className="w-full py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold transition-all disabled:opacity-40 cursor-pointer"
               >
-                Add Comment
+                Post Directive Note
               </button>
             </form>
           </div>

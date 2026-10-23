@@ -9,6 +9,13 @@
 
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
+import dns from "dns";
+
+try {
+  dns.setServers(["8.8.8.8", "8.8.4.4"]);
+} catch {
+  // Ignore
+}
 
 // Load .env.local (same as Next.js) - Node doesn't load it automatically
 const envPath = resolve(process.cwd(), ".env.local");
@@ -49,35 +56,37 @@ async function seed() {
   const adminHash = await bcrypt.hash("admin123", 12);
   const techHash = await bcrypt.hash("tech123", 12);
 
-  await User.findOneAndUpdate(
-    { email: "admin@example.com" },
+  const users = [
     {
       fullName: "Admin User",
       email: "admin@example.com",
       passwordHash: adminHash,
       role: "ADMIN",
     },
-    { upsert: true }
-  );
-  console.log("Admin user: admin@example.com / admin123");
-
-  await User.findOneAndUpdate(
-    { email: "tech@example.com" },
     {
       fullName: "Tech Support",
       email: "tech@example.com",
       passwordHash: techHash,
       role: "TECHNICIAN",
+      phone: "+1 234 567 8900",
     },
-    { upsert: true }
-  );
-  console.log("Technician user: tech@example.com / tech123");
+  ];
 
-  console.log("Seed complete!");
+  for (const u of users) {
+    const existing = await User.findOne({ email: u.email });
+    if (!existing) {
+      await User.create(u);
+      console.log(`Created ${u.role}: ${u.email}`);
+    } else {
+      console.log(`User ${u.email} already exists`);
+    }
+  }
+
+  console.log("Seed completed successfully!");
   process.exit(0);
 }
 
 seed().catch((err) => {
-  console.error(err);
+  console.error("Seed error:", err);
   process.exit(1);
 });
